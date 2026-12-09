@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video jms2-sans12</title>
-<meta name="claude:search" content="Générateur de vidéos TikTok verticales au format quiz de vocabulaire : on tape des mots en français, leur traduction en darija (lettres latines et écriture arabe), on choisit une vidéo ou une photo de fond ou on en cherche une libre de droits sur Pexels, on règle police, cadre et couleurs de chaque phase, et la page fabrique la vidéo avec accroche, question, compte à rebours 3-2-1 et réponse. Aperçu en direct sur un écran de téléphone, puis enregistrement et téléchargement en MP4.">
+<meta name="claude:search" content="Générateur de vidéos TikTok verticales au format quiz de vocabulaire : on tape des mots en français, leur traduction en darija (lettres latines et écriture arabe), on choisit une vidéo ou une photo de fond, on règle police, cadre et couleurs de chaque phase, et la page fabrique la vidéo avec accroche, question, compte à rebours 3-2-1 et réponse. Aperçu en direct sur un écran de téléphone, puis enregistrement et téléchargement en MP4.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,900;1,900&family=Montserrat:wght@900&family=Poppins:wght@800&family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Bangers&family=Permanent+Marker&family=Lobster&family=Pacifico&family=Cairo:wght@800&family=Tajawal:wght@800&family=Amiri:wght@700&family=Reem+Kufi:wght@700&family=El+Messiri:wght@700&family=Lalezar&display=swap" rel="stylesheet">
@@ -53,13 +53,6 @@ progress{width:100%;height:10px;accent-color:var(--maj)}
 #out video{width:100%;max-width:260px;border-radius:14px;background:#000}
 .tip{font-size:14px;color:var(--mut);margin:0}
 a{color:inherit}
-.search{display:flex;gap:6px}.search input{flex:1}
-.pxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
-.pxgrid:empty{display:none}
-.px{padding:0;position:relative;aspect-ratio:9/16;overflow:hidden;border-radius:10px;background:#000;border:0}
-.px img{width:100%;height:100%;object-fit:cover;display:block}
-.px span{position:absolute;inset:auto 0 0 0;padding:4px 6px;font:600 13px/1.2 system-ui,sans-serif;color:#fff;background:linear-gradient(transparent,#000c);text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.px.on{outline:3px solid var(--saf);outline-offset:2px}
 .phases{display:flex;flex-wrap:wrap;gap:6px}.phases button{flex:1 1 auto;min-height:40px;padding:0 12px}
 .phases [aria-pressed=true]{background:var(--maj);color:#fff;border-color:var(--maj)}
 .check{display:flex;align-items:center;gap:10px;font-weight:600}.check input{width:22px;height:22px;margin:0;accent-color:var(--maj)}
@@ -83,22 +76,10 @@ input[type=color]{width:100%;height:44px;padding:3px;border:1px solid var(--line
     </div>
   </section>
   <section class="form">
-    <fieldset>
-      <legend>Fond <small>sans fond choisi, un fond bleu à motif zellige est utilisé</small></legend>
-      <label>Vidéo ou photo de ton téléphone
-        <input id="bgf" type="file" accept="video/*,image/*">
-      </label>
-      <form id="pxForm" class="search" role="search">
-        <input id="pxQ" type="search" placeholder="Ou cherche : mosque, desert, Marrakech…" aria-label="Chercher une vidéo verticale libre de droits sur Pexels" enterkeyhint="search">
-        <button type="submit">Chercher</button>
-      </form>
-      <div id="pxGrid" class="pxgrid"></div>
-      <button id="pxMore" type="button" hidden>Plus de vidéos</button>
-      <label>Clé API Pexels <small>gratuite sur pexels.com/api, enregistrée sur cet appareil uniquement</small>
-        <input id="pxKey" type="password" autocomplete="off" spellcheck="false">
-      </label>
-      <small>Vidéos verticales libres de droits fournies par <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.</small>
-    </fieldset>
+    <label>Fond (vidéo ou photo) <small>une vidéo trop courte repart en boucle</small>
+      <input id="bgf" type="file" accept="video/*,image/*">
+      <small>Sans fichier, un fond bleu à motif zellige est utilisé.</small>
+    </label>
     <label>Accroche <small>(vide = pas d'accroche)</small>
       <input id="hook" type="text">
     </label>
@@ -296,59 +277,9 @@ function setBg(url, isVideo, okMsg = 'Fond chargé.') {
 }
 $('bgf').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
-  for (const x of $('pxGrid').children) x.classList.remove('on');
   setBg(URL.createObjectURL(f), f.type.startsWith('video') || /\.(mov|mp4|m4v|webm)$/i.test(f.name));
 });
 
-// Pexels : recherche de vidéos verticales libres de droits
-const PKEY = 'quizdarija.px';
-let pxKey = '', pxPage = 1, pxQuery = '';
-try { pxKey = localStorage.getItem(PKEY) || ''; } catch {}
-$('pxKey').value = pxKey;
-$('pxKey').addEventListener('input', e => { pxKey = e.target.value.trim(); try { localStorage.setItem(PKEY, pxKey); } catch {} });
-$('pxForm').addEventListener('submit', e => { e.preventDefault(); pxQuery = $('pxQ').value.trim(); pxPage = 1; $('pxGrid').textContent = ''; pxSearch(); });
-$('pxMore').addEventListener('click', () => { pxPage++; pxSearch(); });
-const https = u => typeof u === 'string' && u.startsWith('https://');
-async function pxSearch() {
-  if (!pxQuery) return;
-  if (!pxKey) { say("Colle d'abord ta clé API Pexels (gratuite) dans le champ sous les résultats.", true); $('pxKey').focus(); return; }
-  say('Recherche sur Pexels…');
-  let r;
-  try {
-    r = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(pxQuery)}&orientation=portrait&per_page=15&page=${pxPage}&locale=fr-FR`, { headers: { Authorization: pxKey } });
-  } catch { say(window.claude ? 'La recherche ne marche pas dans Claude : ouvre la page depuis son lien GitHub.' : 'Impossible de joindre Pexels : vérifie la connexion.', true); return; }
-  if (!r.ok) { say({ 401: 'Clé API Pexels refusée.', 403: 'Clé API Pexels refusée.', 429: 'Limite de recherches Pexels atteinte : réessaie plus tard.' }[r.status] || `Erreur Pexels (${r.status}).`, true); return; }
-  const d = await r.json();
-  for (const v of d.videos || []) {
-    const who = v.user?.name || 'Pexels';
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'px'; b.setAttribute('aria-label', `Vidéo de ${who}, ${v.duration} secondes`);
-    const img = new Image(); img.alt = ''; img.loading = 'lazy'; if (https(v.image)) img.src = v.image;
-    const cap = document.createElement('span'); cap.textContent = `${v.duration} s · ${who}`;
-    b.append(img, cap); b.addEventListener('click', () => pxPick(v, b));
-    $('pxGrid').append(b);
-  }
-  $('pxMore').hidden = !d.next_page;
-  if (d.total_results) say(`${d.total_results} vidéos trouvées. Touche celle que tu veux en fond.`);
-  else say('Aucune vidéo trouvée. Essaie un autre mot : en anglais, il y a souvent plus de résultats.', true);
-}
-async function pxPick(v, b) {
-  const files = (v.video_files || []).filter(f => https(f.link));
-  const tall = files.filter(f => f.height > f.width);
-  const f = (tall.length ? tall : files).sort((x, y) => Math.abs(x.width - 1080) - Math.abs(y.width - 1080))[0]; // la plus proche du 1080×1920
-  if (!f) { say("Cette vidéo n'a pas de fichier utilisable.", true); return; }
-  for (const x of $('pxGrid').children) x.classList.toggle('on', x === b);
-  try {
-    const r = await fetch(f.link); if (!r.ok || !r.body) throw new Error();
-    const len = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
-    for (;;) {
-      const { done, value } = await rd.read(); if (done) break;
-      parts.push(value); got += value.length;
-      say(`Téléchargement du fond… ${len ? Math.round(got / len * 100) + ' %' : (got / 1e6).toFixed(1) + ' Mo'}`);
-    }
-    setBg(URL.createObjectURL(new Blob(parts, { type: 'video/mp4' })), true, `Fond chargé : vidéo de ${v.user?.name || 'Pexels'} sur Pexels.`);
-  } catch { say('Le téléchargement de cette vidéo a échoué. Essaie-en une autre.', true); }
-}
 function drawBg(t, total) {
   const ready = media && (media instanceof HTMLVideoElement ? media.readyState >= 2 && media.videoWidth : media.naturalWidth);
   if (!ready) { ctx.drawImage(pattern, 0, 0); return; }
