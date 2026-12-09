@@ -84,6 +84,8 @@ button:active{transform:scale(.97)}
 .sw[aria-pressed=true],.sw.on{box-shadow:0 0 0 3px var(--s1),0 0 0 5px var(--saf)}
 .any{position:relative;cursor:pointer;background:conic-gradient(#ff4d4d,#ffd23f,#3ddc84,#38bdf8,#3d5bf0,#e879f9,#ff4d4d)}
 .any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.size{grid-template-columns:1fr auto}.size output{font-variant-numeric:tabular-nums;color:var(--saf)}.size input{grid-column:1/-1;accent-color:var(--saf);min-height:44px;margin:0}
+#sArWrap{display:grid;gap:12px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .dock{position:fixed;inset:auto 0 0 0;z-index:5;display:grid;gap:6px;justify-items:center;padding:22px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(11,13,23,0),var(--bg) 38%)}
 .dock>*{width:min(100%,560px)}
@@ -138,9 +140,11 @@ progress{height:6px;accent-color:var(--saf)}
       <div id="phases" class="seg" role="group" aria-label="Phase à régler"></div>
       <p class="lbl" id="l-font">Police</p>
       <div id="sFont" class="chips" role="group" aria-labelledby="l-font"></div>
+      <label class="size">Taille du texte <output id="sSizeV">100 %</output><input id="sSize" type="range" min="50" max="160" step="5"></label>
       <div id="sArWrap" hidden>
         <p class="lbl" id="l-ar">Police arabe</p>
         <div id="sAr" class="chips" role="group" aria-labelledby="l-ar"></div>
+        <label class="size">Taille de l'arabe <output id="sArSizeV">100 %</output><input id="sArSize" type="range" min="50" max="160" step="5"></label>
       </div>
       <label class="switch">Cadre rectangulaire<input id="sBox" type="checkbox"></label>
       <p class="lbl" id="l-col">Couleur du texte</p>
@@ -169,7 +173,7 @@ progress{height:6px;accent-color:var(--saf)}
 <script>
 {
 const W = 1080, H = 1920;
-const D = { hook: 2.2, q: 2.0, c: 1.8, a: 2.2, f: 0.3, end: 2.6 }; // durées en secondes, calquées sur les vidéos du compte
+const D = { hook: 2.2, q: 2.0, c: 1.8, a: 2.2, end: 2.6 }; // durées en secondes, calquées sur les vidéos du compte
 const KEY = 'quizdarija.v1';
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
@@ -198,11 +202,11 @@ const FONTS = { // nom affiché -> famille Google Fonts, graisse, italique
 };
 const AFONTS = { 'Cairo': 800, 'Tajawal': 800, 'Amiri': 700, 'Reem Kufi': 700, 'El Messiri': 700, 'Lalezar': 400 };
 const PH = { hook: 'Accroche', q: 'Question', c: '3-2-1', a: 'Réponse', end: 'Fin' };
-const STICKER = { font: 'Merriweather italique', box: true, color: '#16182b', bg: '#ffffff' };
+const STICKER = { font: 'Merriweather italique', box: true, color: '#16182b', bg: '#ffffff', size: 100 };
 const DEF = {
   hook: STICKER, q: STICKER, end: STICKER,
-  c: { font: 'Permanent Marker', box: false, color: '#ffffff', bg: '#0a0c1e' },
-  a: { font: 'Merriweather', box: false, color: '#ffd23f', bg: '#0a0c1e', ar: 'Cairo' }
+  c: { font: 'Permanent Marker', box: false, color: '#ffffff', bg: '#0a0c1e', size: 100 },
+  a: { font: 'Merriweather', box: false, color: '#ffd23f', bg: '#0a0c1e', ar: 'Cairo', size: 100, arSize: 100 }
 };
 st.styles = Object.fromEntries(Object.keys(DEF).map(k => [k, { ...DEF[k], ...(st.styles?.[k] || {}) }]));
 const fontSpec = (name, size) => { const f = FONTS[name] || FONTS['Merriweather']; return `${f.i ? 'italic ' : ''}${f.w} ${size}px "${f.css}", sans-serif`; };
@@ -253,6 +257,8 @@ function showStyle() {
   const s = st.styles[ph];
   for (const b of $('sFont').children) b.setAttribute('aria-pressed', b.dataset.v === s.font);
   for (const b of $('sAr').children) b.setAttribute('aria-pressed', b.dataset.v === s.ar);
+  $('sSize').value = s.size; $('sSizeV').textContent = s.size + ' %';
+  $('sArSize').value = s.arSize ?? 100; $('sArSizeV').textContent = (s.arSize ?? 100) + ' %';
   $('sBox').checked = s.box; markSwatches($('sColor'), s.color); markSwatches($('sBg'), s.bg);
   $('sArWrap').hidden = ph !== 'a';
   $('sBgLbl').textContent = s.box ? 'Couleur du cadre' : 'Couleur du contour';
@@ -261,9 +267,11 @@ function showStyle() {
 }
 function setStyle(k, v) { st.styles[ph][k] = v; showStyle(); changed(); loadFonts().then(() => { if (!playing) draw(+scrub.value); }); }
 $('sBox').addEventListener('change', e => setStyle('box', e.target.checked));
+$('sSize').addEventListener('input', e => setStyle('size', +e.target.value));
+$('sArSize').addEventListener('input', e => setStyle('arSize', +e.target.value));
 $('sAll').addEventListener('click', () => {
-  const { font, box, color, bg } = st.styles[ph];
-  for (const k in st.styles) Object.assign(st.styles[k], { font, box, color, bg });
+  const { font, box, color, bg, size } = st.styles[ph];
+  for (const k in st.styles) Object.assign(st.styles[k], { font, box, color, bg, size });
   say(`Style de « ${PH[ph]} » appliqué à toutes les phases.`); changed(); loadFonts().then(() => draw(+scrub.value));
 });
 $('sReset').addEventListener('click', () => { st.styles[ph] = { ...DEF[ph] }; showStyle(); changed(); });
@@ -422,7 +430,7 @@ function timeline() {
   };
   const words = st.words.filter(w => w.fr.trim() || w.lat.trim() || w.ar.trim());
   if (st.hook.trim()) add('hook', D.hook);
-  words.forEach((w, i) => { add('q', D.q, w, i); add('c', D.c, w, i); add('a', D.a, w, i); if (i < words.length - 1 || st.end.trim()) add('f', D.f, w, i); });
+  words.forEach((w, i) => { add('q', D.q, w, i); add('c', D.c, w, i); add('a', D.a, w, i); });
   if (st.end.trim()) add('end', D.end);
   return { segs, total: Math.max(t, 0.1), n: words.length };
 }
@@ -477,7 +485,7 @@ function block(items, cy, k, sty, alpha = 1) {
   }
   ctx.restore();
 }
-function lines(text, sty, size = 78) {
+function lines(text, sty, size = 78 * sty.size / 100) {
   const spec = sz => fontSpec(sty.font, sz);
   ctx.font = spec(size);
   return balanced(nbsp(text), 860).map(t => ({ text: t, spec, size }));
@@ -504,14 +512,12 @@ function draw(t) {
   else if (g.type === 'c') {
     const k = Math.min(2, Math.floor(p * 3)), sp = p * 3 - k;
     const sc = 1 + 0.6 * (1 - clamp01(sp / 0.35)) ** 2;
-    block([{ text: String(3 - k), spec: sz => fontSpec(sty.font, sz), size: 360 }], CY, sc, sty, sp > .8 ? (1 - sp) / .2 : 1);
+    block([{ text: String(3 - k), spec: sz => fontSpec(sty.font, sz), size: 360 * sty.size / 100 }], CY, sc, sty, sp > .8 ? (1 - sp) / .2 : 1);
   } else if (g.type === 'a') {
     block([
-      { text: w.lat.trim() && `« ${w.lat.trim()} »`, spec: sz => fontSpec(sty.font, sz), size: w.lat.length > 12 ? 96 : 130 },
-      { text: w.ar.trim(), spec: sz => arSpec(sty.ar, sz), size: 140, rtl: true }
+      { text: w.lat.trim() && `« ${w.lat.trim()} »`, spec: sz => fontSpec(sty.font, sz), size: (w.lat.length > 12 ? 96 : 130) * sty.size / 100 },
+      { text: w.ar.trim(), spec: sz => arSpec(sty.ar, sz), size: 140 * sty.arSize / 100, rtl: true }
     ], CY, easeBack(clamp01(lt / 0.3)), sty);
-  } else if (g.type === 'f') {
-    ctx.fillStyle = `rgba(255,255,255,${Math.sin(Math.PI * p) * .95})`; ctx.fillRect(0, 0, W, H);
   }
 }
 
