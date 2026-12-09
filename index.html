@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video jms2-sans12</title>
-<meta name="claude:search" content="Générateur de vidéos TikTok verticales au format quiz de vocabulaire : on tape des mots en français, leur traduction en darija (lettres latines et écriture arabe), on choisit une vidéo ou une photo de fond, et la page fabrique la vidéo avec accroche, question, compte à rebours 3-2-1 et réponse. Aperçu en direct sur un écran de téléphone, puis enregistrement et téléchargement en MP4.">
+<meta name="claude:search" content="Générateur de vidéos TikTok verticales au format quiz de vocabulaire : on tape des mots en français, leur traduction en darija (lettres latines et écriture arabe), on choisit une vidéo ou une photo de fond ou on en cherche une libre de droits sur Pexels, on règle police, cadre et couleurs de chaque phase, et la page fabrique la vidéo avec accroche, question, compte à rebours 3-2-1 et réponse. Aperçu en direct sur un écran de téléphone, puis enregistrement et téléchargement en MP4.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@800&family=Merriweather:ital,wght@0,900;1,900&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,900;1,900&family=Montserrat:wght@900&family=Poppins:wght@800&family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Bangers&family=Permanent+Marker&family=Lobster&family=Pacifico&family=Cairo:wght@800&family=Tajawal:wght@800&family=Amiri:wght@700&family=Reem+Kufi:wght@700&family=El+Messiri:wght@700&family=Lalezar&display=swap" rel="stylesheet">
 <style>
 /* VOICE: un outil d'atelier, rapide et joyeux, pour un ado qui publie tous les jours.
    IDEA: l'écran du téléphone sur lequel la vidéo va passer, posé sur l'établi.
@@ -32,7 +32,7 @@ main{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);max-width:1240px;
 .form{display:grid;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
 label,legend{font-weight:700;display:grid;gap:6px}
 small,.hint{font-weight:400;color:var(--mut);font-size:14px}
-input[type=text],input[type=password],input:not([type]){font:16px/1.3 inherit;font-family:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+input[type=text],input[type=password],input[type=search],select,input:not([type]){font:16px/1.3 inherit;font-family:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
 input[type=file]{font:15px inherit;min-height:44px}
 input:focus-visible,button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
@@ -52,6 +52,20 @@ progress{width:100%;height:10px;accent-color:var(--maj)}
 #out{display:grid;gap:10px}
 #out video{width:100%;max-width:260px;border-radius:14px;background:#000}
 .tip{font-size:14px;color:var(--mut);margin:0}
+a{color:inherit}
+.search{display:flex;gap:6px}.search input{flex:1}
+.pxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.pxgrid:empty{display:none}
+.px{padding:0;position:relative;aspect-ratio:9/16;overflow:hidden;border-radius:10px;background:#000;border:0}
+.px img{width:100%;height:100%;object-fit:cover;display:block}
+.px span{position:absolute;inset:auto 0 0 0;padding:4px 6px;font:600 13px/1.2 system-ui,sans-serif;color:#fff;background:linear-gradient(transparent,#000c);text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.px.on{outline:3px solid var(--saf);outline-offset:2px}
+.phases{display:flex;flex-wrap:wrap;gap:6px}.phases button{flex:1 1 auto;min-height:40px;padding:0 12px}
+.phases [aria-pressed=true]{background:var(--maj);color:#fff;border-color:var(--maj)}
+.check{display:flex;align-items:center;gap:10px;font-weight:600}.check input{width:22px;height:22px;margin:0;accent-color:var(--maj)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input[type=color]{width:100%;height:44px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -69,10 +83,22 @@ progress{width:100%;height:10px;accent-color:var(--maj)}
     </div>
   </section>
   <section class="form">
-    <label>Fond (vidéo ou photo)
-      <input id="bgf" type="file" accept="video/*,image/*">
-      <small>Sans fichier, un fond bleu à motif zellige est utilisé.</small>
-    </label>
+    <fieldset>
+      <legend>Fond <small>sans fond choisi, un fond bleu à motif zellige est utilisé</small></legend>
+      <label>Vidéo ou photo de ton téléphone
+        <input id="bgf" type="file" accept="video/*,image/*">
+      </label>
+      <form id="pxForm" class="search" role="search">
+        <input id="pxQ" type="search" placeholder="Ou cherche : mosque, desert, Marrakech…" aria-label="Chercher une vidéo verticale libre de droits sur Pexels" enterkeyhint="search">
+        <button type="submit">Chercher</button>
+      </form>
+      <div id="pxGrid" class="pxgrid"></div>
+      <button id="pxMore" type="button" hidden>Plus de vidéos</button>
+      <label>Clé API Pexels <small>gratuite sur pexels.com/api, enregistrée sur cet appareil uniquement</small>
+        <input id="pxKey" type="password" autocomplete="off" spellcheck="false">
+      </label>
+      <small>Vidéos verticales libres de droits fournies par <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.</small>
+    </fieldset>
     <label>Accroche <small>(vide = pas d'accroche)</small>
       <input id="hook" type="text">
     </label>
@@ -88,6 +114,23 @@ progress{width:100%;height:10px;accent-color:var(--maj)}
     <label>Texte de fin <small>(vide = pas d'écran de fin)</small>
       <input id="end" type="text">
     </label>
+    <fieldset>
+      <legend>Style <small>police, cadre et couleurs, réglés phase par phase</small></legend>
+      <div id="phases" class="phases" role="group" aria-label="Phase à régler"></div>
+      <div class="two">
+        <label>Police <select id="sFont"></select></label>
+        <label id="sArWrap" hidden>Police arabe <select id="sAr"></select></label>
+      </div>
+      <label class="check"><input id="sBox" type="checkbox"> Cadre rectangulaire</label>
+      <div class="two">
+        <label>Couleur du texte <input id="sColor" type="color"></label>
+        <label><span id="sBgLbl">Couleur du cadre</span> <input id="sBg" type="color"></label>
+      </div>
+      <div class="two">
+        <button id="sAll" type="button">Appliquer à toutes</button>
+        <button id="sReset" type="button">Style d'origine</button>
+      </div>
+    </fieldset>
     <fieldset>
       <legend>Voix ElevenLabs <small>facultatif</small></legend>
       <label>Clé API <input id="elkey" type="password" autocomplete="off" spellcheck="false"></label>
@@ -126,6 +169,64 @@ const sample = {
 let st;
 try { st = JSON.parse(localStorage.getItem(KEY)) || sample; } catch { st = sample; }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+
+// ---------- polices et styles ----------
+const FONTS = { // nom affiché -> famille Google Fonts, graisse, italique
+  'Merriweather italique': { css: 'Merriweather', w: 900, i: true }, 'Merriweather': { css: 'Merriweather', w: 900 },
+  'Montserrat': { css: 'Montserrat', w: 900 }, 'Poppins': { css: 'Poppins', w: 800 }, 'Anton': { css: 'Anton', w: 400 },
+  'Bebas Neue': { css: 'Bebas Neue', w: 400 }, 'Archivo Black': { css: 'Archivo Black', w: 400 }, 'Bangers': { css: 'Bangers', w: 400 },
+  'Permanent Marker': { css: 'Permanent Marker', w: 400 }, 'Lobster': { css: 'Lobster', w: 400 }, 'Pacifico': { css: 'Pacifico', w: 400 }
+};
+const AFONTS = { 'Cairo': 800, 'Tajawal': 800, 'Amiri': 700, 'Reem Kufi': 700, 'El Messiri': 700, 'Lalezar': 400 };
+const PH = { hook: 'Accroche', q: 'Question', c: '3-2-1', a: 'Réponse', end: 'Fin' };
+const STICKER = { font: 'Merriweather italique', box: true, color: '#16182b', bg: '#ffffff' };
+const DEF = {
+  hook: STICKER, q: STICKER, end: STICKER,
+  c: { font: 'Permanent Marker', box: false, color: '#ffffff', bg: '#0a0c1e' },
+  a: { font: 'Merriweather', box: false, color: '#ffd23f', bg: '#0a0c1e', ar: 'Cairo' }
+};
+st.styles = Object.fromEntries(Object.keys(DEF).map(k => [k, { ...DEF[k], ...(st.styles?.[k] || {}) }]));
+const fontSpec = (name, size) => { const f = FONTS[name] || FONTS['Merriweather']; return `${f.i ? 'italic ' : ''}${f.w} ${size}px "${f.css}", sans-serif`; };
+const arSpec = (name, size) => `${AFONTS[name] ?? 800} ${size}px "${name}", "Cairo", sans-serif`;
+function loadFonts() {
+  const want = [];
+  for (const s of Object.values(st.styles)) { want.push([fontSpec(s.font, 80), 'Aa123']); if (s.ar) want.push([arSpec(s.ar, 80), 'صفر']); }
+  return Promise.all(want.map(([sp, txt]) => document.fonts.load(sp, txt))).catch(() => {});
+}
+let ph = 'hook';
+for (const [k, label] of Object.entries(PH)) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = label; b.dataset.k = k;
+  b.addEventListener('click', () => { ph = k; showStyle(); jumpTo(k); });
+  $('phases').append(b);
+}
+$('sFont').append(...Object.keys(FONTS).map(n => new Option(n, n)));
+$('sAr').append(...Object.keys(AFONTS).map(n => new Option(n, n)));
+function showStyle() {
+  const s = st.styles[ph];
+  $('sFont').value = s.font; $('sBox').checked = s.box; $('sColor').value = s.color; $('sBg').value = s.bg;
+  $('sArWrap').hidden = ph !== 'a'; if (s.ar) $('sAr').value = s.ar;
+  $('sBgLbl').textContent = s.box ? 'Couleur du cadre' : 'Couleur du contour';
+  for (const b of $('phases').children) b.setAttribute('aria-pressed', b.dataset.k === ph);
+}
+function setStyle(k, v) { st.styles[ph][k] = v; showStyle(); changed(); loadFonts().then(() => { if (!playing) draw(+scrub.value); }); }
+$('sFont').addEventListener('change', e => setStyle('font', e.target.value));
+$('sAr').addEventListener('change', e => setStyle('ar', e.target.value));
+$('sBox').addEventListener('change', e => setStyle('box', e.target.checked));
+$('sColor').addEventListener('input', e => setStyle('color', e.target.value));
+$('sBg').addEventListener('input', e => setStyle('bg', e.target.value));
+$('sAll').addEventListener('click', () => {
+  const { font, box, color, bg } = st.styles[ph];
+  for (const k in st.styles) Object.assign(st.styles[k], { font, box, color, bg });
+  say(`Style de « ${PH[ph]} » appliqué à toutes les phases.`); changed(); loadFonts().then(() => draw(+scrub.value));
+});
+$('sReset').addEventListener('click', () => { st.styles[ph] = { ...DEF[ph] }; showStyle(); changed(); });
+function jumpTo(k) { // montre dans l'aperçu la phase qu'on règle
+  if (playing || recording) return;
+  const g = timeline().segs.find(s => s.type === k); if (!g) return;
+  scrub.value = g.s + (g.e - g.s) * (k === 'c' ? 0.15 : 0.6); syncScrub(); seekTo(+scrub.value);
+}
+showStyle();
 
 // ---------- formulaire ----------
 for (const k of ['hook', 'qtpl', 'end']) {
@@ -172,28 +273,82 @@ const pattern = (() => {
   }
   return c;
 })();
-$('bgf').addEventListener('change', e => {
-  const f = e.target.files[0]; if (!f) return;
-  if (media?.src) URL.revokeObjectURL(media.src);
-  const url = URL.createObjectURL(f);
+function setBg(url, isVideo, okMsg = 'Fond chargé.') {
+  if (media?.src?.startsWith('blob:')) URL.revokeObjectURL(media.src);
   if (media instanceof HTMLVideoElement) media.remove();
-  if (f.type.startsWith('video') || /\.(mov|mp4|m4v|webm)$/i.test(f.name)) {
+  media = null;
+  if (isVideo) {
     // iPhone : une vidéo hors de la page, jamais lancée, ne charge aucune image. On l'attache à la page (invisible) et on la lance au premier appui.
     const v = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     v.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';
     v.src = url; document.body.append(v); media = v;
-    v.addEventListener('loadeddata', () => { say('Fond chargé.'); seekTo(+scrub.value); }, { once: true });
+    v.addEventListener('loadeddata', () => { say(okMsg); seekTo(+scrub.value); }, { once: true });
     v.addEventListener('error', () => { media = null; say('Cette vidéo ne peut pas être lue ici. Essaie un MP4.', true); draw(+scrub.value); }, { once: true });
     say('Fond choisi. Appuie sur « Aperçu » pour le voir.');
     v.load(); v.play().then(() => v.pause()).catch(() => {});
   } else {
     const im = new Image(); im.src = url;
-    im.onload = () => { media = im; say('Fond chargé.'); draw(+scrub.value); };
+    im.onload = () => { media = im; say(okMsg); draw(+scrub.value); };
     im.onerror = () => say('Cette image ne peut pas être lue.', true);
   }
+}
+$('bgf').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  for (const x of $('pxGrid').children) x.classList.remove('on');
+  setBg(URL.createObjectURL(f), f.type.startsWith('video') || /\.(mov|mp4|m4v|webm)$/i.test(f.name));
 });
+
+// Pexels : recherche de vidéos verticales libres de droits
+const PKEY = 'quizdarija.px';
+let pxKey = '', pxPage = 1, pxQuery = '';
+try { pxKey = localStorage.getItem(PKEY) || ''; } catch {}
+$('pxKey').value = pxKey;
+$('pxKey').addEventListener('input', e => { pxKey = e.target.value.trim(); try { localStorage.setItem(PKEY, pxKey); } catch {} });
+$('pxForm').addEventListener('submit', e => { e.preventDefault(); pxQuery = $('pxQ').value.trim(); pxPage = 1; $('pxGrid').textContent = ''; pxSearch(); });
+$('pxMore').addEventListener('click', () => { pxPage++; pxSearch(); });
+const https = u => typeof u === 'string' && u.startsWith('https://');
+async function pxSearch() {
+  if (!pxQuery) return;
+  if (!pxKey) { say("Colle d'abord ta clé API Pexels (gratuite) dans le champ sous les résultats.", true); $('pxKey').focus(); return; }
+  say('Recherche sur Pexels…');
+  let r;
+  try {
+    r = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(pxQuery)}&orientation=portrait&per_page=15&page=${pxPage}&locale=fr-FR`, { headers: { Authorization: pxKey } });
+  } catch { say(window.claude ? 'La recherche ne marche pas dans Claude : ouvre la page depuis son lien GitHub.' : 'Impossible de joindre Pexels : vérifie la connexion.', true); return; }
+  if (!r.ok) { say({ 401: 'Clé API Pexels refusée.', 403: 'Clé API Pexels refusée.', 429: 'Limite de recherches Pexels atteinte : réessaie plus tard.' }[r.status] || `Erreur Pexels (${r.status}).`, true); return; }
+  const d = await r.json();
+  for (const v of d.videos || []) {
+    const who = v.user?.name || 'Pexels';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'px'; b.setAttribute('aria-label', `Vidéo de ${who}, ${v.duration} secondes`);
+    const img = new Image(); img.alt = ''; img.loading = 'lazy'; if (https(v.image)) img.src = v.image;
+    const cap = document.createElement('span'); cap.textContent = `${v.duration} s · ${who}`;
+    b.append(img, cap); b.addEventListener('click', () => pxPick(v, b));
+    $('pxGrid').append(b);
+  }
+  $('pxMore').hidden = !d.next_page;
+  if (d.total_results) say(`${d.total_results} vidéos trouvées. Touche celle que tu veux en fond.`);
+  else say('Aucune vidéo trouvée. Essaie un autre mot : en anglais, il y a souvent plus de résultats.', true);
+}
+async function pxPick(v, b) {
+  const files = (v.video_files || []).filter(f => https(f.link));
+  const tall = files.filter(f => f.height > f.width);
+  const f = (tall.length ? tall : files).sort((x, y) => Math.abs(x.width - 1080) - Math.abs(y.width - 1080))[0]; // la plus proche du 1080×1920
+  if (!f) { say("Cette vidéo n'a pas de fichier utilisable.", true); return; }
+  for (const x of $('pxGrid').children) x.classList.toggle('on', x === b);
+  try {
+    const r = await fetch(f.link); if (!r.ok || !r.body) throw new Error();
+    const len = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      parts.push(value); got += value.length;
+      say(`Téléchargement du fond… ${len ? Math.round(got / len * 100) + ' %' : (got / 1e6).toFixed(1) + ' Mo'}`);
+    }
+    setBg(URL.createObjectURL(new Blob(parts, { type: 'video/mp4' })), true, `Fond chargé : vidéo de ${v.user?.name || 'Pexels'} sur Pexels.`);
+  } catch { say('Le téléchargement de cette vidéo a échoué. Essaie-en une autre.', true); }
+}
 function drawBg(t, total) {
   const ready = media && (media instanceof HTMLVideoElement ? media.readyState >= 2 && media.videoWidth : media.naturalWidth);
   if (!ready) { ctx.drawImage(pattern, 0, 0); return; }
@@ -292,26 +447,39 @@ function wrap(text, max) {
   return out;
 }
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
-function sticker(text, cy, p, size = 78) {
-  if (!text.trim()) return;
-  ctx.save();
-  ctx.font = `italic 900 ${size}px ${SERIF}`;
-  const lines = balanced(nbsp(text), 860), lh = size * 1.25;
-  const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 90, bh = lines.length * lh + 56;
-  ctx.translate(W / 2, cy); ctx.rotate(-0.025); ctx.scale(easeBack(clamp01(p)), easeBack(clamp01(p)));
-  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
-  ctx.fillStyle = '#fff'; rrect(-bw / 2, -bh / 2, bw, bh, 34); ctx.fill();
-  ctx.shadowColor = 'transparent';
-  ctx.fillStyle = '#16182b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  lines.forEach((l, i) => ctx.fillText(l, 0, -bh / 2 + 28 + lh * (i + .5)));
+// Un bloc de lignes centré sur cy. Avec cadre : rectangle de la couleur choisie. Sans cadre : contour de cette couleur.
+function block(items, cy, k, sty, alpha = 1) {
+  items = items.filter(it => it.text);
+  if (!items.length) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const rows = items.map(it => {
+    ctx.font = it.spec(it.size); const w = ctx.measureText(it.text).width;
+    const size = w > 900 ? it.size * 900 / w : it.size; // un mot trop long rétrécit au lieu de sortir de l'écran
+    return { ...it, size, w: Math.min(w, 900), lh: size * (it.rtl ? 1.45 : 1.25) };
+  });
+  const bw = Math.max(...rows.map(r => r.w)) + 90, bh = rows.reduce((a, r) => a + r.lh, 0) + 56;
+  ctx.translate(W / 2, cy); if (sty.box) ctx.rotate(-0.025); ctx.scale(k, k);
+  if (sty.box) {
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+    ctx.fillStyle = sty.bg; rrect(-bw / 2, -bh / 2, bw, bh, 34); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0;
+  }
+  let y = -bh / 2 + 28;
+  for (const r of rows) {
+    const ry = y + r.lh / 2; y += r.lh;
+    ctx.font = r.spec(r.size); ctx.direction = r.rtl ? 'rtl' : 'ltr'; // l'arabe est saisi dans l'ordre logique : le navigateur l'assemble de droite à gauche
+    if (!sty.box) {
+      ctx.lineJoin = 'round'; ctx.lineWidth = r.size * 0.13; ctx.strokeStyle = sty.bg;
+      ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 36; ctx.strokeText(r.text, 0, ry); ctx.shadowColor = 'transparent';
+    }
+    ctx.fillStyle = sty.color; ctx.fillText(r.text, 0, ry);
+  }
   ctx.restore();
 }
-function outlined(text, x, y, font, fill, stroke = 16) {
-  ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.lineWidth = stroke; ctx.strokeStyle = 'rgba(10,12,30,.9)';
-  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 36;
-  ctx.strokeText(text, x, y); ctx.shadowColor = 'transparent';
-  ctx.fillStyle = fill; ctx.fillText(text, x, y);
+function lines(text, sty, size = 78) {
+  const spec = sz => fontSpec(sty.font, sz);
+  ctx.font = spec(size);
+  return balanced(nbsp(text), 860).map(t => ({ text: t, spec, size }));
 }
 function pill(text, cy) {
   ctx.save(); ctx.font = `900 54px ${SERIF}`;
@@ -328,27 +496,19 @@ function draw(t) {
   if (!g) return;
   const lt = t - g.s, p = lt / (g.e - g.s), w = g.w;
   if (g.type === 'q' || g.type === 'c' || g.type === 'a') pill(`${g.i + 1} / ${n}`, CY - 330);
-  if (g.type === 'hook') sticker(st.hook, CY, lt / 0.35);
-  else if (g.type === 'end') sticker(st.end, CY, lt / 0.35);
-  else if (g.type === 'q') sticker(st.qtpl.replaceAll('{mot}', w.fr.trim()), CY, lt / 0.35);
+  const sty = st.styles[g.type], pop = easeBack(clamp01(lt / 0.35));
+  if (g.type === 'hook') block(lines(st.hook, sty), CY, pop, sty);
+  else if (g.type === 'end') block(lines(st.end, sty), CY, pop, sty);
+  else if (g.type === 'q') block(lines(st.qtpl.replaceAll('{mot}', w.fr.trim()), sty), CY, pop, sty);
   else if (g.type === 'c') {
     const k = Math.min(2, Math.floor(p * 3)), sp = p * 3 - k;
     const sc = 1 + 0.6 * (1 - clamp01(sp / 0.35)) ** 2;
-    ctx.save(); ctx.translate(W / 2, CY); ctx.scale(sc, sc); ctx.globalAlpha = sp > .8 ? (1 - sp) / .2 : 1;
-    outlined(String(3 - k), 0, 0, '360px "Permanent Marker", Impact, sans-serif', '#fff', 22);
-    ctx.restore();
+    block([{ text: String(3 - k), spec: sz => fontSpec(sty.font, sz), size: 360 }], CY, sc, sty, sp > .8 ? (1 - sp) / .2 : 1);
   } else if (g.type === 'a') {
-    ctx.save(); const s1 = easeBack(clamp01(lt / 0.3));
-    ctx.translate(W / 2, CY - (w.ar.trim() ? 80 : 0)); ctx.scale(s1, s1);
-    if (w.lat.trim()) outlined(`« ${w.lat.trim()} »`, 0, 0, `900 ${w.lat.length > 12 ? 96 : 130}px ${SERIF}`, '#ffd23f');
-    ctx.restore();
-    if (w.ar.trim()) {
-      ctx.save(); const s2 = easeBack(clamp01((lt - 0.15) / 0.3));
-      ctx.translate(W / 2, CY + (w.lat.trim() ? 100 : 0)); ctx.scale(s2, s2);
-      ctx.direction = 'rtl'; // l'arabe est saisi dans l'ordre logique : le navigateur l'assemble et le lit de droite à gauche
-      outlined(w.ar.trim(), 0, 0, '800 140px Cairo, sans-serif', '#ffd23f');
-      ctx.restore();
-    }
+    block([
+      { text: w.lat.trim() && `« ${w.lat.trim()} »`, spec: sz => fontSpec(sty.font, sz), size: w.lat.length > 12 ? 96 : 130 },
+      { text: w.ar.trim(), spec: sz => arSpec(sty.ar, sz), size: 140, rtl: true }
+    ], CY, easeBack(clamp01(lt / 0.3)), sty);
   } else if (g.type === 'f') {
     ctx.fillStyle = `rgba(255,255,255,${Math.sin(Math.PI * p) * .95})`; ctx.fillRect(0, 0, W, H);
   }
@@ -421,6 +581,7 @@ $('make').addEventListener('click', async () => {
     try { await ensureVoice(); }
     catch (e) { recording = false; $('make').disabled = false; say(e.message, true); return; }
   }
+  await loadFonts();
   const type = pickType(); outExt = type.includes('mp4') ? 'mp4' : 'webm';
   const chunks = [];
   const stream = cv.captureStream(30), dest = withVoice ? actx.createMediaStreamDestination() : null;
@@ -457,10 +618,7 @@ $('save').addEventListener('click', async () => {
 });
 
 syncScrub(); draw(0);
-Promise.all([
-  document.fonts.load(`italic 900 74px ${SERIF}`), document.fonts.load(`900 74px ${SERIF}`),
-  document.fonts.load('800 140px Cairo', 'صفر'), document.fonts.load('360px "Permanent Marker"', '321')
-]).catch(() => {}).then(() => draw(+scrub.value));
+loadFonts().then(() => draw(+scrub.value));
 }
 </script>
 </body>
