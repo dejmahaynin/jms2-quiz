@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video jms2-sans12</title>
+<meta name="claude:search" content="Générateur de vidéos TikTok verticales au format quiz de vocabulaire : on tape des mots en français, leur traduction en darija (lettres latines et écriture arabe), on choisit une vidéo ou une photo de fond, et la page fabrique la vidéo avec accroche, question, compte à rebours 3-2-1 et réponse. Aperçu en direct sur un écran de téléphone, puis enregistrement et téléchargement en MP4.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@800&family=Merriweather:ital,wght@0,900;1,900&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un outil d'atelier, rapide et joyeux, pour un ado qui publie tous les jours.
+   IDEA: l'écran du téléphone sur lequel la vidéo va passer, posé sur l'établi.
+   PICTURE: l'aperçu 9:16 en direct, la vraie vidéo, en grand.
+   COLOUR and TYPE: bleu Majorelle dominant, jaune safran de la réponse en accent ; Merriweather comme les sous-titres de la vidéo.
+   LAYOUT: aperçu puis réglages sur une colonne au téléphone ; aperçu à gauche, réglages à droite sur grand écran. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6ff,#0d1020);--card:light-dark(#fff,#171b31);--ink:light-dark(#141832,#eef0ff);--mut:light-dark(#5a6088,#a3a9cc);--line:light-dark(#d9ddf2,#2b3156);--maj:#2a4bd7;--saf:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+header{background:var(--maj);color:#fff;padding-bottom:20px}
+h1{font:900 clamp(30px,6vw,46px)/1.05 Merriweather,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;opacity:.9;max-width:60ch}
+main{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto}
+@media(min-width:900px){main{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}.stage{position:sticky;top:16px}}
+.phone{background:#000;border-radius:28px;padding:10px;box-shadow:0 18px 40px #0004;width:min(100%,420px,calc(72vh * 9 / 16 + 20px));margin:auto}
+.phone canvas{display:block;width:100%;aspect-ratio:9/16;height:auto;border-radius:20px}
+.transport{display:flex;gap:10px;align-items:center;max-width:420px;margin:12px auto 0}
+.transport input{flex:1}
+#clock{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap;font-size:14px}
+.form{display:grid;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
+label,legend{font-weight:700;display:grid;gap:6px}
+small,.hint{font-weight:400;color:var(--mut);font-size:14px}
+input[type=text],input[type=password],input:not([type]){font:16px/1.3 inherit;font-family:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+input[type=file]{font:15px inherit;min-height:44px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:center}
+.row input[lang=ar]{font-family:Cairo,system-ui,sans-serif;font-size:18px}
+.heads{font-size:13px;color:var(--mut);font-weight:600}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;padding:8px 0;border-bottom:1px solid var(--line)}.row input:first-child{grid-column:1/3}.row .x{grid-row:1;grid-column:3}.heads{display:none}}
+button{font:700 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.x{padding:0;font-size:20px;color:var(--mut)}
+.primary{background:var(--maj);color:#fff;border:0;font-size:18px;min-height:54px}
+.primary:disabled{opacity:.6;cursor:wait}
+#play{min-width:110px}
+.sav{background:var(--saf);color:#141832;border:0}
+#status{min-height:1.5em}
+#status.err{color:#d62839;font-weight:600}
+progress{width:100%;height:10px;accent-color:var(--maj)}
+#out{display:grid;gap:10px}
+#out video{width:100%;max-width:260px;border-radius:14px;background:#000}
+.tip{font-size:14px;color:var(--mut);margin:0}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Video jms2-sans12</h1>
+  <p>Tape tes mots, choisis un fond, appuie sur «&nbsp;Créer la vidéo&nbsp;». Accroche, question, compte à rebours et réponse se placent tout seuls.</p>
+</header>
+<main class="band">
+  <section class="stage" aria-label="Aperçu">
+    <div class="phone"><canvas id="cv" width="1080" height="1920" aria-label="Aperçu de la vidéo"></canvas></div>
+    <div class="transport">
+      <button id="play" type="button">▶ Aperçu</button>
+      <input id="scrub" type="range" min="0" max="10" step="0.05" value="0" aria-label="Position dans la vidéo">
+      <span id="clock">0,0 s</span>
+    </div>
+  </section>
+  <section class="form">
+    <label>Fond (vidéo ou photo)
+      <input id="bgf" type="file" accept="video/*,image/*">
+      <small>Sans fichier, un fond bleu à motif zellige est utilisé.</small>
+    </label>
+    <label>Accroche <small>(vide = pas d'accroche)</small>
+      <input id="hook" type="text">
+    </label>
+    <label>Question <small>{mot} est remplacé par le mot français</small>
+      <input id="qtpl" type="text">
+    </label>
+    <fieldset>
+      <legend>Mots <small>Exemple à remplacer par les tiens</small></legend>
+      <div class="row heads" aria-hidden="true"><span>Français</span><span>Darija (lettres)</span><span>Arabe</span><span></span></div>
+      <div id="rows"></div>
+      <button id="add" type="button">+ Ajouter un mot</button>
+    </fieldset>
+    <label>Texte de fin <small>(vide = pas d'écran de fin)</small>
+      <input id="end" type="text">
+    </label>
+    <fieldset>
+      <legend>Voix ElevenLabs <small>facultatif</small></legend>
+      <label>Clé API <input id="elkey" type="password" autocomplete="off" spellcheck="false"></label>
+      <label>ID de la voix <input id="elvoice" type="text" autocomplete="off" spellcheck="false"></label>
+      <small id="vnote">La voix lit l'accroche, chaque question, la réponse en lettres latines et le texte de fin. La clé reste enregistrée sur cet appareil uniquement.</small>
+    </fieldset>
+    <button id="make" class="primary" type="button">Créer la vidéo</button>
+    <p class="tip">La vidéo s'enregistre en temps réel : garde l'écran allumé et la page ouverte. La musique s'ajoute ensuite dans TikTok, avec un son de leur bibliothèque.</p>
+    <div id="status" role="status"></div>
+    <progress id="prog" max="1" value="0" hidden></progress>
+    <div id="out" hidden>
+      <video id="res" controls playsinline></video>
+      <button id="save" class="sav" type="button">Télécharger la vidéo</button>
+    </div>
+  </section>
+</main>
+<script>
+{
+const W = 1080, H = 1920;
+const D = { hook: 2.2, q: 2.0, c: 1.8, a: 2.2, f: 0.3, end: 2.6 }; // durées en secondes, calquées sur les vidéos du compte
+const KEY = 'quizdarija.v1';
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const scrub = $('scrub'), clock = $('clock'), statusEl = $('status');
+
+const sample = {
+  hook: "On va voir si t'es un vrai Marocain !",
+  qtpl: 'Comment tu dis « {mot} » en arabe ?',
+  end: 'Combien tu en as eu ? Dis-le en commentaire',
+  words: [
+    { fr: 'Jaune', lat: 'Sfer', ar: 'صفر' },
+    { fr: 'Bleu', lat: 'Zreq', ar: 'زرق' },
+    { fr: 'Rouge', lat: 'Hmer', ar: 'حمر' }
+  ]
+};
+let st;
+try { st = JSON.parse(localStorage.getItem(KEY)) || sample; } catch { st = sample; }
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+
+// ---------- formulaire ----------
+for (const k of ['hook', 'qtpl', 'end']) {
+  $(k).value = st[k] ?? '';
+  $(k).addEventListener('input', () => { st[k] = $(k).value; changed(); });
+}
+function field(w, k, ph, ar) {
+  const i = document.createElement('input');
+  i.type = 'text'; i.value = w[k] || ''; i.placeholder = ph; i.setAttribute('aria-label', ph);
+  if (ar) { i.lang = 'ar'; i.dir = 'rtl'; }
+  i.addEventListener('input', () => { w[k] = i.value; changed(); });
+  return i;
+}
+function renderRows() {
+  const box = $('rows'); box.textContent = '';
+  st.words.forEach((w, n) => {
+    const r = document.createElement('div'); r.className = 'row';
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Supprimer ' + (w.fr || 'ce mot'));
+    x.addEventListener('click', () => { st.words.splice(n, 1); renderRows(); changed(); });
+    r.append(field(w, 'fr', 'Français'), field(w, 'lat', 'Darija (lettres)'), field(w, 'ar', 'بالعربية', true), x);
+    box.append(r);
+  });
+}
+$('add').addEventListener('click', () => {
+  st.words.push({ fr: '', lat: '', ar: '' }); renderRows(); changed();
+  $('rows').lastElementChild.querySelector('input').focus();
+});
+renderRows();
+
+// ---------- fond ----------
+let media = null; // HTMLVideoElement ou HTMLImageElement
+const pattern = (() => {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const lg = g.createLinearGradient(0, 0, 0, H);
+  lg.addColorStop(0, '#3157e8'); lg.addColorStop(1, '#14286e');
+  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 4;
+  for (let y = 0; y < H + 180; y += 180) for (let x = (y / 180 % 2) * 90; x < W + 180; x += 180) {
+    for (const r of [0, Math.PI / 4]) { // étoile à 8 branches = deux carrés tournés
+      g.save(); g.translate(x, y); g.rotate(r); g.strokeRect(-42, -42, 84, 84); g.restore();
+    }
+  }
+  return c;
+})();
+$('bgf').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (media?.src) URL.revokeObjectURL(media.src);
+  const url = URL.createObjectURL(f);
+  if (media instanceof HTMLVideoElement) media.remove();
+  if (f.type.startsWith('video') || /\.(mov|mp4|m4v|webm)$/i.test(f.name)) {
+    // iPhone : une vidéo hors de la page, jamais lancée, ne charge aucune image. On l'attache à la page (invisible) et on la lance au premier appui.
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    v.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';
+    v.src = url; document.body.append(v); media = v;
+    v.addEventListener('loadeddata', () => { say('Fond chargé.'); seekTo(+scrub.value); }, { once: true });
+    v.addEventListener('error', () => { media = null; say('Cette vidéo ne peut pas être lue ici. Essaie un MP4.', true); draw(+scrub.value); }, { once: true });
+    say('Fond choisi. Appuie sur « Aperçu » pour le voir.');
+    v.load(); v.play().then(() => v.pause()).catch(() => {});
+  } else {
+    const im = new Image(); im.src = url;
+    im.onload = () => { media = im; say('Fond chargé.'); draw(+scrub.value); };
+    im.onerror = () => say('Cette image ne peut pas être lue.', true);
+  }
+});
+function drawBg(t, total) {
+  const ready = media && (media instanceof HTMLVideoElement ? media.readyState >= 2 && media.videoWidth : media.naturalWidth);
+  if (!ready) { ctx.drawImage(pattern, 0, 0); return; }
+  const mw = media.videoWidth || media.naturalWidth, mh = media.videoHeight || media.naturalHeight;
+  const k = Math.max(W / mw, H / mh) * (1.02 + 0.06 * t / total); // zoom lent
+  ctx.drawImage(media, (W - mw * k) / 2, (H - mh * k) / 2, mw * k, mh * k);
+}
+
+// ---------- voix ElevenLabs ----------
+const VKEY = 'quizdarija.el';
+let el = { key: '', voice: '' };
+try { el = { ...el, ...JSON.parse(localStorage.getItem(VKEY)) }; } catch {}
+for (const k of ['key', 'voice']) {
+  const i = $('el' + k); i.value = el[k];
+  i.addEventListener('input', () => { el[k] = i.value.trim(); try { localStorage.setItem(VKEY, JSON.stringify(el)); } catch {} changed(); });
+}
+if (window.claude) $('vnote').textContent += " Ici, dans Claude, la voix est bloquée : ouvre la page depuis son lien GitHub.";
+const voiceOn = () => !!(el.key && el.voice);
+const clips = new Map(); // "voix|texte" -> AudioBuffer, gardé pour ne pas repayer les crédits
+let actx = null, sources = [];
+function audioCtx() { // à appeler pendant l'appui : l'iPhone n'autorise le son qu'à ce moment-là
+  actx ||= new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+const spoken = g => (g.type === 'hook' ? st.hook : g.type === 'end' ? st.end
+  : g.type === 'q' ? st.qtpl.replaceAll('{mot}', g.w.fr.trim()) : g.type === 'a' ? (g.w.lat.trim() || g.w.ar.trim()) : '').trim();
+const clip = text => (voiceOn() && text ? clips.get(el.voice + '|' + text) : null) || null;
+async function ensureVoice() {
+  if (!voiceOn()) return;
+  const ac = audioCtx();
+  const todo = [...new Set(timeline().segs.map(spoken).filter(Boolean))].filter(t => !clips.has(el.voice + '|' + t));
+  for (const [n, text] of todo.entries()) {
+    say(`Voix ElevenLabs : ${n + 1} / ${todo.length}…`);
+    let r;
+    try {
+      r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(el.voice)}?output_format=mp3_44100_128`, {
+        method: 'POST', headers: { 'xi-api-key': el.key, 'content-type': 'application/json', accept: 'audio/mpeg' },
+        body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2' })
+      });
+    } catch { throw new Error(window.claude ? 'La voix ne marche pas dans Claude : ouvre la page depuis son lien GitHub.' : 'Impossible de joindre ElevenLabs : vérifie la connexion.'); }
+    if (!r.ok) {
+      let detail = ''; try { detail = (await r.json())?.detail?.message || ''; } catch {}
+      const m = { 401: 'Clé API ElevenLabs refusée ou crédits épuisés.', 404: 'ID de voix introuvable sur ce compte ElevenLabs.', 422: 'ElevenLabs refuse ce texte.', 429: 'ElevenLabs est saturé ou les crédits sont épuisés.' };
+      throw new Error((m[r.status] || `Erreur ElevenLabs (${r.status}).`) + (detail ? ' ' + detail : ''));
+    }
+    const buf = await r.arrayBuffer();
+    clips.set(el.voice + '|' + text, await new Promise((ok, ko) => ac.decodeAudioData(buf, ok, ko)));
+  }
+  syncScrub();
+}
+function playVoice(from, lead, dest) {
+  stopVoice(); if (!voiceOn() || !actx) return;
+  const at = actx.currentTime + lead;
+  for (const g of timeline().segs) {
+    if (!g.clip || g.s + g.clip.duration <= from) continue;
+    const s = actx.createBufferSource(); s.buffer = g.clip; s.connect(dest || actx.destination);
+    s.start(at + Math.max(0, g.s - from), Math.max(0, from - g.s)); sources.push(s);
+  }
+}
+function stopVoice() { for (const s of sources) try { s.stop(); } catch {} sources = []; }
+
+// ---------- chronologie ----------
+function timeline() {
+  const segs = []; let t = 0;
+  const add = (type, d, w, i) => {
+    const g = { type, w, i, s: t }; g.clip = clip(spoken(g));
+    g.e = t + Math.max(d, g.clip ? g.clip.duration + (type === 'a' ? 0.5 : 0.3) : 0);
+    segs.push(g); t = g.e;
+  };
+  const words = st.words.filter(w => w.fr.trim() || w.lat.trim() || w.ar.trim());
+  if (st.hook.trim()) add('hook', D.hook);
+  words.forEach((w, i) => { add('q', D.q, w, i); add('c', D.c, w, i); add('a', D.a, w, i); if (i < words.length - 1 || st.end.trim()) add('f', D.f, w, i); });
+  if (st.end.trim()) add('end', D.end);
+  return { segs, total: Math.max(t, 0.1), n: words.length };
+}
+
+// ---------- dessin ----------
+const SERIF = 'Merriweather, Georgia, serif';
+const easeBack = p => { const c = 1.9; return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2; };
+const clamp01 = p => Math.min(1, Math.max(0, p));
+// espaces insécables à la française : « Jaune » et « ? » ne sont jamais coupés de leur mot
+const nbsp = s => s.trim().replace(/«\s+/g, '« ').replace(/\s+([»?!:;])/g, ' $1');
+function balanced(text, max) { // même nombre de lignes, mais de longueurs égales
+  const n = wrap(text, max).length; let best = wrap(text, max);
+  for (let m = max - 20; m > 200; m -= 20) { const l = wrap(text, m); if (l.length > n) break; best = l; }
+  return best;
+}
+function wrap(text, max) {
+  const out = []; let line = '';
+  for (const part of text.split(/ +/)) {
+    const test = line ? line + ' ' + part : part;
+    if (ctx.measureText(test).width > max && line) { out.push(line); line = part; } else line = test;
+  }
+  if (line) out.push(line);
+  return out;
+}
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function sticker(text, cy, p, size = 78) {
+  if (!text.trim()) return;
+  ctx.save();
+  ctx.font = `italic 900 ${size}px ${SERIF}`;
+  const lines = balanced(nbsp(text), 860), lh = size * 1.25;
+  const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 90, bh = lines.length * lh + 56;
+  ctx.translate(W / 2, cy); ctx.rotate(-0.025); ctx.scale(easeBack(clamp01(p)), easeBack(clamp01(p)));
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+  ctx.fillStyle = '#fff'; rrect(-bw / 2, -bh / 2, bw, bh, 34); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#16182b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach((l, i) => ctx.fillText(l, 0, -bh / 2 + 28 + lh * (i + .5)));
+  ctx.restore();
+}
+function outlined(text, x, y, font, fill, stroke = 16) {
+  ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = stroke; ctx.strokeStyle = 'rgba(10,12,30,.9)';
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 36;
+  ctx.strokeText(text, x, y); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = fill; ctx.fillText(text, x, y);
+}
+function pill(text, cy) {
+  ctx.save(); ctx.font = `900 54px ${SERIF}`;
+  const w = ctx.measureText(text).width + 64;
+  ctx.fillStyle = '#ffd23f'; rrect(W / 2 - w / 2, cy - 44, w, 88, 44); ctx.fill();
+  ctx.fillStyle = '#16182b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, W / 2, cy + 2);
+  ctx.restore();
+}
+const CY = 900; // centre du texte : hors des zones couvertes par l'interface TikTok
+function draw(t) {
+  const { segs, total, n } = timeline();
+  drawBg(t, total);
+  const g = segs.find(s => t >= s.s && t < s.e) || segs[segs.length - 1];
+  if (!g) return;
+  const lt = t - g.s, p = lt / (g.e - g.s), w = g.w;
+  if (g.type === 'q' || g.type === 'c' || g.type === 'a') pill(`${g.i + 1} / ${n}`, CY - 330);
+  if (g.type === 'hook') sticker(st.hook, CY, lt / 0.35);
+  else if (g.type === 'end') sticker(st.end, CY, lt / 0.35);
+  else if (g.type === 'q') sticker(st.qtpl.replaceAll('{mot}', w.fr.trim()), CY, lt / 0.35);
+  else if (g.type === 'c') {
+    const k = Math.min(2, Math.floor(p * 3)), sp = p * 3 - k;
+    const sc = 1 + 0.6 * (1 - clamp01(sp / 0.35)) ** 2;
+    ctx.save(); ctx.translate(W / 2, CY); ctx.scale(sc, sc); ctx.globalAlpha = sp > .8 ? (1 - sp) / .2 : 1;
+    outlined(String(3 - k), 0, 0, '360px "Permanent Marker", Impact, sans-serif', '#fff', 22);
+    ctx.restore();
+  } else if (g.type === 'a') {
+    ctx.save(); const s1 = easeBack(clamp01(lt / 0.3));
+    ctx.translate(W / 2, CY - (w.ar.trim() ? 80 : 0)); ctx.scale(s1, s1);
+    if (w.lat.trim()) outlined(`« ${w.lat.trim()} »`, 0, 0, `900 ${w.lat.length > 12 ? 96 : 130}px ${SERIF}`, '#ffd23f');
+    ctx.restore();
+    if (w.ar.trim()) {
+      ctx.save(); const s2 = easeBack(clamp01((lt - 0.15) / 0.3));
+      ctx.translate(W / 2, CY + (w.lat.trim() ? 100 : 0)); ctx.scale(s2, s2);
+      ctx.direction = 'rtl'; // l'arabe est saisi dans l'ordre logique : le navigateur l'assemble et le lit de droite à gauche
+      outlined(w.ar.trim(), 0, 0, '800 140px Cairo, sans-serif', '#ffd23f');
+      ctx.restore();
+    }
+  } else if (g.type === 'f') {
+    ctx.fillStyle = `rgba(255,255,255,${Math.sin(Math.PI * p) * .95})`; ctx.fillRect(0, 0, W, H);
+  }
+}
+
+// ---------- lecture ----------
+let raf = 0, playing = false;
+const fmt = t => t.toFixed(1).replace('.', ',') + ' s';
+function syncScrub() { const { total } = timeline(); scrub.max = total.toFixed(2); if (+scrub.value > total) scrub.value = total; clock.textContent = fmt(+scrub.value) + ' / ' + fmt(total); }
+function changed() { persist(); syncScrub(); if (!playing) draw(+scrub.value); }
+function seekTo(t) {
+  if (media instanceof HTMLVideoElement && media.duration) {
+    media.currentTime = t % media.duration;
+    media.addEventListener('seeked', () => draw(t), { once: true });
+  } else draw(t);
+}
+function run(from, dest) {
+  return new Promise(done => {
+    const { total } = timeline();
+    const lead = 0.1; playVoice(from, lead, dest); // la voix et l'image partent ensemble, 0,1 s après
+    playing = true; $('play').textContent = '❚❚ Pause';
+    if (media instanceof HTMLVideoElement) { media.currentTime = media.duration ? from % media.duration : 0; media.play().catch(() => {}); }
+    const t0 = performance.now() + lead * 1000 - from * 1000;
+    const tick = () => {
+      const t = Math.max(from, (performance.now() - t0) / 1000);
+      if (t >= total || !playing) { stopPlay(); draw(Math.min(t, total - 0.001)); done(t >= total); return; }
+      draw(t); scrub.value = t; clock.textContent = fmt(t) + ' / ' + fmt(total);
+      $('prog').value = t / total;
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+  });
+}
+function stopPlay() { stopVoice(); playing = false; cancelAnimationFrame(raf); $('play').textContent = '▶ Aperçu'; if (media instanceof HTMLVideoElement) media.pause(); }
+$('play').addEventListener('click', async () => {
+  if (recording) return;
+  if (playing) { stopPlay(); return; }
+  if (voiceOn()) {
+    audioCtx();
+    try { await ensureVoice(); say(''); } catch (e) { say(e.message, true); return; }
+  }
+  const { total } = timeline();
+  run(+scrub.value >= total - 0.05 ? 0 : +scrub.value);
+});
+scrub.addEventListener('input', () => { if (playing) stopPlay(); syncScrub(); seekTo(+scrub.value); });
+
+// ---------- enregistrement ----------
+let recording = false, outBlob = null, outExt = 'mp4';
+function say(msg, err) { statusEl.textContent = msg; statusEl.className = err ? 'err' : ''; }
+function pickType() {
+  for (const t of ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'])
+    if (MediaRecorder.isTypeSupported(t)) return t;
+  return '';
+}
+$('make').addEventListener('click', async () => {
+  if (recording) return;
+  const { n } = timeline();
+  if (!n) { say('Ajoute au moins un mot.', true); return; }
+  if (!window.MediaRecorder || !cv.captureStream) { say("Ce navigateur ne sait pas enregistrer de vidéo. Ouvre la page dans Safari ou Chrome à jour.", true); return; }
+  stopPlay(); recording = true; $('make').disabled = true; $('out').hidden = true;
+  let bgWarn = "";
+  const withVoice = voiceOn(); if (withVoice) audioCtx();
+  if (media instanceof HTMLVideoElement) { // lancer la vidéo pendant l'appui (exigé par iPhone), puis attendre qu'elle ait des images
+    const v = media; v.currentTime = 0; const go = v.play().catch(() => {});
+    say('Préparation du fond…');
+    await Promise.race([go.then(() => new Promise(r => v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true }))), new Promise(r => setTimeout(r, 4000))]);
+    if (v.readyState < 2) bgWarn = " Attention : le fond vidéo ne s'est pas chargé sur cet appareil, c'est le fond bleu qui a été utilisé.";
+  }
+  if (withVoice) {
+    try { await ensureVoice(); }
+    catch (e) { recording = false; $('make').disabled = false; say(e.message, true); return; }
+  }
+  const type = pickType(); outExt = type.includes('mp4') ? 'mp4' : 'webm';
+  const chunks = [];
+  const stream = cv.captureStream(30), dest = withVoice ? actx.createMediaStreamDestination() : null;
+  if (dest) dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+  const rec = new MediaRecorder(stream, { mimeType: type || undefined, videoBitsPerSecond: 10e6 });
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(r => { rec.onstop = r; });
+  say('Enregistrement en cours… garde la page ouverte.'); $('prog').hidden = false; $('prog').value = 0;
+  draw(0); rec.start(500);
+  const ok = await run(0, dest);
+  rec.stop(); await stopped;
+  recording = false; $('make').disabled = false; $('prog').hidden = true;
+  if (!ok || !chunks.length) { say("L'enregistrement a été interrompu. Recommence sans quitter la page.", true); return; }
+  outBlob = new Blob(chunks, { type: type || 'video/webm' });
+  const r = $('res'); if (r.src) URL.revokeObjectURL(r.src); r.src = URL.createObjectURL(outBlob);
+  $('out').hidden = false;
+  say((outExt === 'mp4' ? 'Vidéo prête.' : 'Vidéo prête en WebM : ce navigateur ne sait pas faire de MP4. Sur iPhone, utilise Safari pour obtenir un MP4.') + bgWarn, !!bgWarn);
+});
+const dlReady = window.claude ? window.claude.use('downloads') : Promise.resolve(undefined);
+$('save').addEventListener('click', async () => {
+  if (!outBlob) return;
+  const first = (st.words[0]?.fr || 'quiz').trim().toLowerCase().replace(/[^a-z0-9]+/gi, '-') || 'quiz';
+  const filename = `quiz-darija-${first}.${outExt}`;
+  const dl = await dlReady;
+  if (dl === undefined) { // page ouverte seule, hors de Claude
+    const a = document.createElement('a'); a.href = $('res').src; a.download = filename; a.click(); return;
+  }
+  if (!dl) { say("Le téléchargement n'est pas disponible ici : ouvre la page dans un navigateur.", true); return; }
+  try { await dl.save({ filename, data: outBlob }); say('Vidéo enregistrée.'); }
+  catch (e) {
+    const m = { declined: 'Téléchargement annulé.', rate_limited: 'Patiente quelques secondes puis réessaie.', host_unavailable: "Cette appli ne peut pas enregistrer de fichier : ouvre la page dans un navigateur." };
+    say(m[e?.code] || "Le téléchargement n'a pas marché ici : ouvre la page dans un navigateur.", e?.code !== 'declined');
+  }
+});
+
+syncScrub(); draw(0);
+Promise.all([
+  document.fonts.load(`italic 900 74px ${SERIF}`), document.fonts.load(`900 74px ${SERIF}`),
+  document.fonts.load('800 140px Cairo', 'صفر'), document.fonts.load('360px "Permanent Marker"', '321')
+]).catch(() => {}).then(() => draw(+scrub.value));
+}
+</script>
+</body>
+</html>
